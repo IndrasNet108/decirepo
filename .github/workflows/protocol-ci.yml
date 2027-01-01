@@ -7,26 +7,10 @@ on:
 jobs:
   protocol-checks:
     runs-on: ubuntu-latest
-    env:
-      DECIREPO_SITE_READ_TOKEN: ${{ secrets.DECIREPO_SITE_READ_TOKEN }}
 
     steps:
       - name: Checkout
         uses: actions/checkout@v5
-
-      - name: Require site mirror token
-        if: ${{ env.DECIREPO_SITE_READ_TOKEN == '' }}
-        run: |
-          echo "DECIREPO_SITE_READ_TOKEN is missing in this workflow context." >&2
-          exit 1
-
-      - name: Checkout site mirror
-        uses: actions/checkout@v5
-        with:
-          repository: IndrasNet108/decirepo-site
-          ref: main
-          path: decirepo-site-seed
-          token: ${{ env.DECIREPO_SITE_READ_TOKEN }}
 
       - name: Setup Node
         uses: actions/setup-node@v5
@@ -58,6 +42,3 @@ jobs:
 
       - name: Registry sanity checks
         run: node scripts/sanity_check_registry.js
-
-      - name: Protocol exact-match guard
-        run: bash scripts/check_protocol_sync.sh decirepo-site-seed

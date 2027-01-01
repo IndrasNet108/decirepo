@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="/favicon.ico" sizes="any" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="manifest" href="/site.webmanifest" />
+  <title>DeciRepo - Compare</title>
+  <meta name="description" content="How DeciRepo relates to OPA, Cedar, MCP authorization and agent governance toolkits, and where those tools are ahead." />
+  <link rel="canonical" href="https://decirepo.com/pages/compare.html" />
+  <meta property="og:title" content="DeciRepo - Compare" />
+  <meta property="og:description" content="How DeciRepo relates to OPA, Cedar, MCP authorization and agent governance toolkits, and where those tools are ahead." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://decirepo.com/pages/compare.html" />
+  <meta property="og:image" content="https://decirepo.com/android-chrome-512x512.png" />
+  <meta property="og:site_name" content="DeciRepo" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="DeciRepo - Compare" />
+  <meta name="twitter:description" content="How DeciRepo relates to OPA, Cedar, MCP authorization and agent governance toolkits, and where those tools are ahead." />
+  <meta name="twitter:image" content="https://decirepo.com/android-chrome-512x512.png" />
+  <link rel="stylesheet" href="../assets/styles.css" />
+</head>
+<body>
+  <div class="page-shell">
+    <div id="header-root"></div>
+
+    <main class="page-protocol">
+      <section class="title-block">
+        <h1 class="title-main">How DeciRepo relates to OPA, Cedar and agent governance tools.</h1>
+        <p class="title-sub title-sub-wrap">The problem is the same for all of them: one text or action is approved, and a different one executes. This page says where existing tools already cover that, what DeciRepo adds, and where the existing tools are ahead. Sources were read on 1 January 2027.</p>
+      </section>
+
+      <section class="panel after-title-gap">
+        <h2 class="section-title">What the existing tools do</h2>
+        <div class="kv-stack">
+          <div class="kv-line">
+            <div class="kv-key">Open Policy Agent</div>
+            <div class="kv-value">The documentation calls it "an open source, general-purpose policy engine". Software sends structured data such as JSON as input and gets a decision back. The same page says OPA "decouples policy decision-making from policy enforcement", so the calling system applies the decision.</div>
+          </div>
+          <div class="kv-line">
+            <div class="kv-key">Cedar</div>
+            <div class="kv-value">"A language for writing authorization policies and making authorization decisions based on those policies". A request has a principal, an action, a resource and a context. Cedar returns Allow or Deny. The documentation shows version 4.6.</div>
+          </div>
+          <div class="kv-line">
+            <div class="kv-key">MCP authorization</div>
+            <div class="kv-value">Built on OAuth 2.1 and optional for MCP servers. It covers tokens, scopes and audiences at the connection to a server. The documentation page does not describe checks on the content of a tool call.</div>
+          </div>
+          <div class="kv-line">
+            <div class="kv-key">Agent Governance Toolkit</div>
+            <div class="kv-value">Released by Microsoft on 2 April 2026 under the MIT license. Its announcement describes a policy engine that "intercepts every agent's action before execution" and supports YAML rules, OPA Rego and Cedar. The same announcement says that "no security layer is a silver bullet".</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2 class="section-title">What they already cover</h2>
+        <p class="section-subtitle section-wrap">A policy engine can compare approved values with current values. In OPA or Cedar, a rule can tie an approval to an exact action, a revision and a limit, and can check expiry and revocation. Comparing the hash of reviewed text with the hash of outgoing text is a smaller check. OPA, Cedar or ordinary code can do it, and DeciRepo does not claim to do it better.</p>
+      </section>
+
+      <section class="panel">
+        <h2 class="section-title">What DeciRepo adds</h2>
+        <p class="section-subtitle section-wrap">DLX has a gate with a fixed request format. It holds pairs of expected and observed values: target, revision, artifact hash, canonical state hash, and the hash of the content about to be written. It returns PASS or FAIL with a reason code and three SHA-256 digests for the action, the request and the decision. The decision is a file, and a second party can recompute it without access to our systems.</p>
+        <div class="kv-stack">
+          <div class="kv-line">
+            <div class="kv-key">Same text</div>
+            <div class="kv-value">PASS, no errors.</div>
+          </div>
+          <div class="kv-line">
+            <div class="kv-key">Outgoing text replaced</div>
+            <div class="kv-value">FAIL with the reason code DRIVE_GATE_PROPOSED_CONTENT_HASH_MISMATCH. The request shows the expected hash and the observed hash.</div>
+          </div>
+        </div>
+        <p class="section-subtitle section-wrap">The OPA page on decision logs lists the input, the result, the bundle revision and a decision ID. It does not say whether the logs are signed or tamper-evident. What DeciRepo adds is a decision file that another party can recompute.</p>
+        <p class="section-subtitle section-wrap">The gate is written for Google Drive writes, and its command line is in a private repository. The public reference engine <a class="menu-link" href="https://github.com/IndrasNet108/decirepo/tree/main/dlx-ref">dlx-ref</a> runs the same kind of recomputation on a decision artifact: <code>verify</code> prints PASS or FAIL and sets the exit code.</p>
+      </section>
+
+      <section class="panel">
+        <h2 class="section-title">Where existing tools are ahead</h2>
+        <p class="section-subtitle section-wrap">OPA with Rego, Cedar and ordinary middleware are more mature for complex access rules, expiry, revocation and multi-step approvals. DeciRepo has a narrower job: check that the content is byte-identical to what was approved at the moment of commitment, and issue a decision file that another party recomputes.</p>
+        <p class="section-subtitle section-wrap">Enforcement is another gap. An agent governance toolkit intercepts actions before they run. The DLX gate returns a verdict and stops nothing by itself, so an adapter has to call it and act only on PASS. Our control layer for agent commands runs on one host in observe mode and is not an enforcement boundary.</p>
+        <p class="section-subtitle section-wrap">The comparison is byte-exact. A changed comma fails like a changed promise, and the gate does not judge whether a new wording is stronger. The reference engine is at version 0.1. It recomputes the hash of the decision source and takes the other result fields from the file.</p>
+      </section>
+
+      <section class="panel">
+        <h2 class="section-title">When DeciRepo fits</h2>
+        <p class="section-subtitle section-wrap">You have one workflow where a reviewed text or action can change before it takes effect, and you want a record that another party can recompute. DeciRepo sits beside a policy engine and does not replace one. A pilot fixes the inputs for that workflow, reports for a sample of real cases whether the reviewed and executed versions matched, and leaves the decision to your owners.</p>
+        <div class="button-row tight">
+          <a class="btn" href="./proof.html">See What Can Be Checked</a>
+          <a class="btn" href="./verify.html?q=%E2%97%A2A9D325">Try One Example Check</a>
+          <a class="btn btn-gold" href="./billing.html#request-pilot">Request Pilot</a>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2 class="section-title">Sources, read on 1 January 2027</h2>
+        <div class="lineage-list">
+          <div class="lineage-item"><a class="menu-link" href="https://www.openpolicyagent.org/docs/latest/">Open Policy Agent documentation</a></div>
+          <div class="lineage-item"><a class="menu-link" href="https://www.openpolicyagent.org/docs/management-decision-logs">OPA decision logs</a></div>
+          <div class="lineage-item"><a class="menu-link" href="https://docs.cedarpolicy.com/">Cedar documentation</a></div>
+          <div class="lineage-item"><a class="menu-link" href="https://docs.cedarpolicy.com/overview/terminology.html">Cedar terminology</a></div>
+          <div class="lineage-item"><a class="menu-link" href="https://modelcontextprotocol.io/docs/2026-07-28/tutorials/security/authorization">Understanding authorization in MCP</a></div>
+          <div class="lineage-item"><a class="menu-link" href="https://opensource.microsoft.com/blog/2026/04/02/introducing-the-agent-governance-toolkit-open-source-runtime-security-for-ai-agents/">Microsoft Open Source Blog, Agent Governance Toolkit, 2 April 2026</a></div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="footer-brand">DeciRepo</div>
+      <div class="footer-engine">
+        <img class="footer-dlx-logo" src="../assets/brand/dlx-logo-footer.png" alt="DLX logo" width="60" height="60" />
+        <div class="footer-engine-text">DLX execution admissibility</div>
+      </div>
+      <div class="footer-links">
+        <a class="menu-link" href="./privacy.html">Privacy Policy</a>
+        <a class="menu-link" href="./terms.html">Terms of Use</a>
+        <a class="menu-link" href="./disclaimer.html">Disclaimer</a>
+        <a class="menu-link" href="./billing.html">Billing & Refunds</a>
+        <a class="menu-link" href="mailto:info@indrasnet.ee">Contact</a>
+      </div>
+      <div class="footer-legal">© 2027 <a class="footer-legal-link" href="https://indrasnet.ee">IndrasNet OÜ</a></div>
+      <div class="footer-meta">Pilot-by-agreement mode</div>
+      <div class="footer-meta">Comparison with policy engines, checked 1 January 2027</div>
+    </footer>
+  </div>
+
+  <script src="../components/header.js"></script>
+  <script>
+    window.DeciRepoHeader.mount("header-root", "compare");
+  </script>
+</body>
+</html>

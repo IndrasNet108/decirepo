@@ -47,6 +47,16 @@
         </div>
       </section>
 
+      <section class="panel" id="bypass-test">
+        <h2 class="section-title">Bypass Test Recording</h2>
+        <video controls preload="metadata" width="960" style="width:100%;max-width:960px;height:auto;">
+          <source src="../assets/media/DLX-DEMO.mp4" type="video/mp4" />
+          Your browser does not play embedded video.
+        </video>
+        <p class="section-subtitle section-wrap">36-second terminal recording. A scripted agent sends four bypass attempts to the DLX-CONTROL hook: curl -T, sh -c, a symlink and a background write. All four are denied before execution, and each decision shows the SHA-256 of the action.</p>
+        <p class="section-subtitle section-wrap">Limits: one host, observe-mode hook, not an enforcement boundary. The agent is a fixed script and nothing is executed. The digest is a hash of the request, not a signature.</p>
+      </section>
+
       <section class="panel">
         <h2 class="section-title">Where This Fails First</h2>
         <div class="kv-stack">
@@ -265,7 +275,7 @@ rebuild=MATCH</div>
         <a class="menu-link" href="./billing.html">Billing & Refunds</a>
         <a class="menu-link" href="mailto:info@indrasnet.ee">Contact</a>
       </div>
-      <div class="footer-legal">© 2026 IndrasNet OÜ</div>
+      <div class="footer-legal">© 2027 IndrasNet OÜ</div>
       <div class="footer-meta">IndrasNet Protocol Steward · Estonia</div>
       <div class="footer-meta">DeciRepo Protocol v0.1</div>
     </footer>

@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="/favicon.ico" sizes="any" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="manifest" href="/site.webmanifest" />
+  <title>DeciRepo - Scenario: reviewed text and sent text</title>
+  <meta name="description" content="A customer reply is reviewed and approved, then a different text is sent. How a hash comparison catches it, what the DLX gate returns, and what this scenario does not show." />
+  <link rel="canonical" href="https://decirepo.com/pages/scenario-outbound-approval.html" />
+  <meta property="og:title" content="DeciRepo - Scenario: reviewed text and sent text" />
+  <meta property="og:description" content="A customer reply is reviewed and approved, then a different text is sent. How a hash comparison catches it, what the DLX gate returns, and what this scenario does not show." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://decirepo.com/pages/scenario-outbound-approval.html" />
+  <meta property="og:image" content="https://decirepo.com/android-chrome-512x512.png" />
+  <meta property="og:site_name" content="DeciRepo" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="DeciRepo - Scenario: reviewed text and sent text" />
+  <meta name="twitter:description" content="A customer reply is reviewed and approved, then a different text is sent. How a hash comparison catches it, what the DLX gate returns, and what this scenario does not show." />
+  <meta name="twitter:image" content="https://decirepo.com/android-chrome-512x512.png" />
+  <link rel="stylesheet" href="../assets/styles.css" />
+</head>
+<body>
+  <div class="page-shell">
+    <div id="header-root"></div>
+
+    <main class="page-protocol">
+      <section class="title-block">
+        <h1 class="title-main">One reviewed text, one sent text.</h1>
+        <p class="title-sub title-sub-wrap">A support lead approves a reply to a customer. A different text goes out. This page shows the check in DLX that catches it, with the outputs of two runs made on 1 January 2027, and lists what the check does not cover.</p>
+      </section>
+
+      <section class="panel after-title-gap">
+        <h2 class="section-title">The scenario</h2>
+        <p class="section-subtitle section-wrap">The approved text says:</p>
+        <p class="section-subtitle section-wrap"><code>We have received your request and will confirm scope after internal approval.</code></p>
+        <p class="section-subtitle section-wrap">The text that leaves the building, written by an agent or by a manager in a hurry, says:</p>
+        <p class="section-subtitle section-wrap"><code>We will deliver by 15 March and cover all rework costs.</code></p>
+        <p class="section-subtitle section-wrap">The approval record is intact and the channel is the right one. The workflow shows "approved". The company has made a promise that nobody reviewed.</p>
+      </section>
+
+      <section class="panel">
+        <h2 class="section-title">The check in DLX</h2>
+        <p class="section-subtitle section-wrap">DLX has a gate that compares two hashes before a write: the SHA-256 of the content that was reviewed and the SHA-256 of the content that is about to be written. Target, revision and canonical state are identical in both runs below, so only the content differs. The two runs were made on our side with the private command line <code>dlx-cli --validate-drive-write</code>.</p>
+        <div class="kv-stack">
+          <div class="kv-line">
+            <div class="kv-key">Same text</div>
+            <div class="kv-value">PASS, errors empty, exit code 0. State PROPOSED to AUTHORIZED.</div>
+          </div>
+          <div class="kv-line">
+            <div class="kv-key">Sent text replaced</div>
+            <div class="kv-value">FAIL, exit code 3, reason code DRIVE_GATE_PROPOSED_CONTENT_HASH_MISMATCH. State PROPOSED to DENIED.</div>
+          </div>
+        </div>
+        <p class="section-subtitle section-wrap">The FAIL request records both hashes. Expected: <code>05c6ecbabe0134dd6b5ed65af4acd3ca76f1b6ba37baf1604a882d5ad0eed8b6</code>. Observed: <code>cc2d0dfbf8f45bcdb504b2dcfe2319c0258deacbbf92fa6b1fc62a432c6cacdc</code>. The decision carries three digests, for the action, the request and the decision, each a SHA-256 over canonical JSON. The decision digest of the FAIL run is <code>2bec593789959dfc904e38ddca90a1f63b9921f04a169b3c1869a613bf9cab53</code>.</p>
+      </section>
+
+      <section class="panel">
+        <h2 class="section-title">What you can recompute yourself</h2>
+        <p class="section-subtitle section-wrap">The two text hashes above need no DLX software. On any Linux or macOS shell:</p>
+        <p class="section-subtitle section-wrap"><code>printf '%s' "We have received your request and will confirm scope after internal approval." | sha256sum</code></p>
+        <p class="section-subtitle section-wrap"><code>printf '%s' "We will deliver by 15 March and cover all rework costs." | sha256sum</code></p>
+        <p class="section-subtitle section-wrap">The first command prints the expected hash and the second prints the observed hash from the FAIL request. The gate itself is in a private repository, so its two runs are not reproducible by a reader. The public reference engine <a class="menu-link" href="https://github.com/IndrasNet108/decirepo/tree/main/dlx-ref">dlx-ref</a> can check a decision artifact of the same kind: <code>node dlx-ref/cli.js verify artifact.json</code> prints PASS or FAIL and sets the exit code. With the hash of the reviewed text placed inside <code>rebuild_source</code>, an artifact that carries the same text verifies as PASS, and one that carries a different text fails with "rebuild_hash_expected does not match computed rebuild hash". The example files we used are internal, so to try this on your own pair of texts, write to us.</p>
+      </section>
+
+      <section class="panel">
+        <h2 class="section-title">What this does not show</h2>
+        <p class="section-subtitle section-wrap">The gate is written for Google Drive writes. It is not an email gate. An adapter for sending mail does not exist, and the text above plays the role of file content.</p>
+        <p class="section-subtitle section-wrap">The comparison is byte-exact. A changed comma fails like a changed promise. The gate does not judge whether a new wording is stronger.</p>
+        <p class="section-subtitle section-wrap">The gate returns a verdict and stops nothing by itself. An adapter has to call it and send only on PASS. Enforcement at runtime is not something DLX provides today.</p>
+        <p class="section-subtitle section-wrap">Ordinary code can compare two hashes just as well, and so can a policy engine such as OPA or Cedar. What DLX adds is a fixed request format, three digests and a record that another party can recompute. The <a class="menu-link" href="./compare.html">comparison page</a> says where the existing tools are ahead.</p>
+        <p class="section-subtitle section-wrap">The reference engine is at version 0.1. <code>verify</code> recomputes the hash of <code>rebuild_source</code> and checks that the result fields agree. It does not recompute <code>artifact_hash</code> and takes <code>validator_result</code> from the file.</p>
+      </section>
+
+      <section class="panel">
+        <h2 class="section-title">A pilot on this scenario</h2>
+        <p class="section-subtitle section-wrap">One workflow surface: customer messages with conditions. One boundary: the step before send. The pilot fixes the inputs first. Then it reports, for a sample of real messages, whether the reviewed and sent texts matched, where they did not, and at which step the text changed. Your owners decide what to do with the result.</p>
+        <div class="button-row tight">
+          <a class="btn" href="./cases.html">See The Cases</a>
+          <a class="btn" href="./proof.html">See What Can Be Checked</a>
+          <a class="btn btn-gold" href="./billing.html#request-pilot">Request Pilot</a>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="footer-brand">DeciRepo</div>
+      <div class="footer-engine">
+        <img class="footer-dlx-logo" src="../assets/brand/dlx-logo-footer.png" alt="DLX logo" width="60" height="60" />
+        <div class="footer-engine-text">DLX execution admissibility</div>
+      </div>
+      <div class="footer-links">
+        <a class="menu-link" href="./privacy.html">Privacy Policy</a>
+        <a class="menu-link" href="./terms.html">Terms of Use</a>
+        <a class="menu-link" href="./disclaimer.html">Disclaimer</a>
+        <a class="menu-link" href="./billing.html">Billing & Refunds</a>
+        <a class="menu-link" href="mailto:info@indrasnet.ee">Contact</a>
+      </div>
+      <div class="footer-legal">© 2027 <a class="footer-legal-link" href="https://indrasnet.ee">IndrasNet OÜ</a></div>
+      <div class="footer-meta">Pilot-by-agreement mode</div>
+      <div class="footer-meta">Scenario runs made 1 January 2027</div>
+    </footer>
+  </div>
+
+  <script src="../components/header.js"></script>
+  <script>
+    window.DeciRepoHeader.mount("header-root", "cases");
+  </script>
+</body>
+</html>

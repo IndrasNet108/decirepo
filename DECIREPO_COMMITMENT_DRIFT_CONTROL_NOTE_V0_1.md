@@ -85,9 +85,9 @@ In simpler terms:
 
 The current public DeciRepo surface exposes this problem in three bounded challenge cases:
 
-- `Case 01 · Legal Outbound Drift`
-- `Case 02 · Commercial Commitment Drift`
-- `Case 03 · Outbound Position Drift`
+- `Case 01 - Commercial approval drift`
+- `Case 02 - Remediation promise drift`
+- `Case 03 - Exception handling drift`
 
 Public reference:
 
@@ -100,11 +100,13 @@ They are test surfaces for the narrower failure mode:
 - outbound wording,
 - and the point where commitment becomes effective.
 
-They show the pattern across multiple domains:
+They show the pattern across three situations:
 
-- legal / claims,
-- commercial / sales,
-- support / outbound operations.
+- commercial scope confirmed before internal approval,
+- an acknowledgment that became a promise to resolve and settle,
+- an exception that moved forward on partial review.
+
+The case names above match the live page as of 2027-01-01. Earlier versions of this note used different names.
 
 ---
 

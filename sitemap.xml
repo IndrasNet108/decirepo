@@ -2,26 +2,30 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://decirepo.com/</loc>
-  </url>
-  <url>
-    <loc>https://decirepo.com/pages/index.html</loc>
+    <lastmod>2027-01-01</lastmod>
   </url>
   <url>
     <loc>https://decirepo.com/pages/about.html</loc>
+    <lastmod>2027-01-01</lastmod>
   </url>
   <url>
     <loc>https://decirepo.com/pages/cases.html</loc>
+    <lastmod>2027-01-01</lastmod>
   </url>
   <url>
     <loc>https://decirepo.com/pages/proof.html</loc>
+    <lastmod>2027-01-01</lastmod>
   </url>
   <url>
     <loc>https://decirepo.com/pages/billing.html</loc>
+    <lastmod>2027-01-01</lastmod>
   </url>
   <url>
     <loc>https://decirepo.com/pages/verification.html</loc>
+    <lastmod>2027-01-01</lastmod>
   </url>
   <url>
     <loc>https://decirepo.com/pages/canon.html</loc>
+    <lastmod>2027-01-01</lastmod>
   </url>
 </urlset>

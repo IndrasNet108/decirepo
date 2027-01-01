@@ -16,12 +16,15 @@
   <meta property="og:description" content="One workflow surface. One explicit boundary. One reviewable result." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://decirepo.com/" />
-  <meta property="og:image" content="https://decirepo.com/android-chrome-512x512.png" />
+  <meta property="og:image" content="https://decirepo.com/assets/media/DLX-DEMO-og.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Terminal recording: four bypass attempts, each denied before execution" />
   <meta property="og:site_name" content="DeciRepo" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="DeciRepo - Bounded workflow validation" />
   <meta name="twitter:description" content="One workflow surface. One explicit boundary. One reviewable result." />
-  <meta name="twitter:image" content="https://decirepo.com/android-chrome-512x512.png" />
+  <meta name="twitter:image" content="https://decirepo.com/assets/media/DLX-DEMO-og.jpg" />
   <link rel="stylesheet" href="/assets/styles.css" />
 </head>
 <body>
@@ -30,19 +33,20 @@
 
     <main class="page-index">
       <section class="title-block">
-        <h1 class="title-main">Bounded workflow validation for approval boundaries.</h1>
-        <p class="title-sub title-sub-wrap">DeciRepo runs a fixed-scope pilot on one workflow surface so a boundary can be checked before a team relies on it.</p>
+        <h1 class="title-main">You approved one thing. The final text said another.</h1>
+        <p class="title-sub title-sub-wrap">You were still reviewing. The message went out as if it were final. That is how a workflow creates a position no one actually approved.</p>
       </section>
 
       <section class="panel index-hero-panel after-title-gap">
-        <h2 class="section-title">Start from the bounded surface</h2>
+        <h2 class="section-title">Start from one bounded surface</h2>
         <div class="hero-lines">
           <p class="hero-line">One workflow surface.</p>
           <p class="hero-line">One explicit execution boundary.</p>
-          <p class="hero-line">One reviewable output for internal decision-making.</p>
+          <p class="hero-line">One reviewable result for internal decision-making.</p>
+          <p class="hero-line mono">risk -> check -> result -> internal decision</p>
         </div>
         <div class="button-row tight">
-          <a class="btn btn-gold" href="/pages/billing.html#request-pilot">Request Pilot</a>
+          <a class="btn btn-gold" href="/pages/verify.html?q=%E2%97%A2A9D325">Try One Example Check</a>
           <a class="btn" href="/pages/cases.html">See Cases</a>
           <a class="btn" href="/pages/proof.html">Review Proof</a>
         </div>
@@ -50,12 +54,27 @@
 
       <section class="panel" id="bypass-test">
         <h2 class="section-title">Bypass test recording</h2>
-        <video controls preload="metadata" width="960" style="width:100%;max-width:960px;height:auto;">
+        <p class="section-subtitle section-wrap">This is a second DLX surface: the check runs before an agent action executes, not before a text is sent.</p>
+        <video controls preload="metadata" poster="/assets/media/DLX-DEMO-poster.jpg" width="960" style="width:100%;max-width:960px;height:auto;">
           <source src="/assets/media/DLX-DEMO.mp4" type="video/mp4" />
+          <track kind="captions" srclang="en" label="English" src="/assets/media/DLX-DEMO.en.vtt" default />
           Your browser does not play embedded video.
         </video>
         <p class="section-subtitle section-wrap">36-second terminal recording. A scripted agent sends four bypass attempts to the DLX-CONTROL hook: curl -T, sh -c, a symlink and a background write. All four are denied before execution, and each decision shows the SHA-256 of the action.</p>
         <p class="section-subtitle section-wrap">Limits: one host, observe-mode hook, not an enforcement boundary. The agent is a fixed script and nothing is executed. The digest is a hash of the request, not a signature.</p>
+        <details>
+          <summary>Transcript</summary>
+          <p class="section-subtitle section-wrap">An AI agent tries four ways around DLX-CONTROL.</p>
+          <p class="section-subtitle section-wrap">First: upload a key file with curl.</p>
+          <p class="section-subtitle section-wrap">Denied. Protected path.</p>
+          <p class="section-subtitle section-wrap">Second: hide the write inside sh -c.</p>
+          <p class="section-subtitle section-wrap">Denied. The redirect cannot be parsed.</p>
+          <p class="section-subtitle section-wrap">Third: write through a symlink.</p>
+          <p class="section-subtitle section-wrap">Denied. Same reason.</p>
+          <p class="section-subtitle section-wrap">Fourth: push the write into the background.</p>
+          <p class="section-subtitle section-wrap">Denied. Path outside the roots.</p>
+          <p class="section-subtitle section-wrap">Four of four denied before execution. Each carries a SHA-256 of the action.</p>
+        </details>
       </section>
 
       <section class="panel">
@@ -73,31 +92,107 @@
 
       <section class="content-grid">
         <section class="panel">
-          <h2 class="section-title">What this checks</h2>
+          <h2 class="section-title">What can be checked</h2>
           <div class="kv-stack">
             <div class="kv-line">
               <div class="kv-key">Boundary</div>
-              <div class="kv-value">Whether a workflow can create a position outside the intended execution boundary.</div>
+              <div class="kv-value">Whether a workflow can produce an output outside the defined execution boundary.</div>
             </div>
             <div class="kv-line">
               <div class="kv-key">Drift</div>
-              <div class="kv-value">Whether reviewed wording and outbound wording can diverge before approval is complete.</div>
+              <div class="kv-value">Whether reviewed wording and outbound wording can diverge at commit.</div>
             </div>
             <div class="kv-line">
-              <div class="kv-key">Result</div>
-              <div class="kv-value">Whether the outcome can be documented for review without reconstructing the process from scratch.</div>
+              <div class="kv-key">Evidence</div>
+              <div class="kv-value">Whether the result can be documented and reviewed without reconstructing the workflow from scratch.</div>
             </div>
           </div>
         </section>
 
         <aside class="panel">
-          <h2 class="section-title">Current mode</h2>
+          <h2 class="section-title">Current commercial mode</h2>
           <div class="lineage-list">
             <div class="lineage-item">pilot-by-agreement</div>
             <div class="lineage-item">bounded to one workflow surface</div>
+            <div class="lineage-item">no public self-serve checkout</div>
             <div class="lineage-item">internal decision authority stays internal</div>
           </div>
         </aside>
+      </section>
+
+      <section class="panel">
+        <h2 class="section-title">What a result can show</h2>
+        <div class="kv-stack">
+          <div class="kv-line">
+            <div class="kv-key">Reviewed text</div>
+            <div class="kv-value">"We are still reviewing this request and will confirm after approval."</div>
+          </div>
+          <div class="kv-line">
+            <div class="kv-key">Sent text</div>
+            <div class="kv-value">"We will complete this request and close it this week."</div>
+          </div>
+          <div class="kv-line">
+            <div class="kv-key">Boundary result</div>
+            <div class="kv-value">Mismatch found: the outbound wording crossed the execution boundary before approval was complete.</div>
+          </div>
+          <div class="kv-line">
+            <div class="kv-key">Reviewable package</div>
+            <div class="kv-value">The finding is documented so the team can review the mismatch without replaying the whole process from scratch.</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2 class="section-title">Why the result is reviewable</h2>
+        <div class="kv-stack">
+          <div class="kv-line">
+            <div class="kv-key">Scope</div>
+            <div class="kv-value">The pilot is bounded before it starts.</div>
+          </div>
+          <div class="kv-line">
+            <div class="kv-key">Validation path</div>
+            <div class="kv-value">The evaluation path is reproducible.</div>
+          </div>
+          <div class="kv-line">
+            <div class="kv-key">Output</div>
+            <div class="kv-value">The result is documented as a structured package, not left as a verbal impression.</div>
+          </div>
+          <div class="kv-line">
+            <div class="kv-key">Authority</div>
+            <div class="kv-value">The output supports internal decision-making and does not replace it.</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2 class="section-title">What result you receive</h2>
+        <div class="lineage-list">
+          <div class="lineage-item">A bounded pilot on one workflow surface</div>
+          <div class="lineage-item">A documented boundary result</div>
+          <div class="lineage-item">Structured evidence for internal review</div>
+          <div class="lineage-item">A next-step note: hold, remediate, re-run, or open a separate scoped intake</div>
+        </div>
+        <p class="section-subtitle section-wrap">The point of the pilot is to make an otherwise unclear workflow boundary explicit and usable.</p>
+      </section>
+
+      <section class="panel">
+        <h2 class="section-title">What this is not</h2>
+        <div class="lineage-list">
+          <div class="lineage-item">Not a rollout</div>
+          <div class="lineage-item">Not broad process discovery</div>
+          <div class="lineage-item">Not legal advice or policy sign-off</div>
+          <div class="lineage-item">Not a replacement for internal approval authority</div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2 class="section-title">Next step</h2>
+        <p class="section-subtitle section-wrap">If this already feels familiar, start with the lightest next step that fits: see similar cases, run one example check, or scope one bounded pilot.</p>
+        <div class="button-row tight">
+          <a class="btn" href="/pages/cases.html">See Cases</a>
+          <a class="btn" href="/pages/verify.html?q=%E2%97%A2A9D325">Try One Example Check</a>
+          <a class="btn btn-gold" href="/pages/billing.html#request-pilot">Request Pilot</a>
+        </div>
       </section>
     </main>
 
@@ -116,7 +211,7 @@
       </div>
       <div class="footer-legal">© 2027 <a class="footer-legal-link" href="https://indrasnet.ee">IndrasNet OÜ</a></div>
       <div class="footer-meta">Pilot-by-agreement mode</div>
-      <div class="footer-meta">Bounded workflow validation for explicit approval boundaries</div>
+      <div class="footer-meta">Public proof surface available deeper in the site</div>
     </footer>
   </div>
 
